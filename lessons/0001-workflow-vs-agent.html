@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 1: Workflow or agent?</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<nav class="crumbs"><a href="../reference/glossary.html">Glossary</a></nav>
+<h1>Workflow or agent? And when does a team pay off?</h1>
+<p class="meta">Lesson 1 · about 10 minutes · Mission: build a multi-agent team you understand</p>
+
+<h2>The one distinction everything else rests on</h2>
+<p>Anthropic calls everything here an <em>agentic system</em>, and draws one architectural line through it<sup><a href="#r1">1</a></sup>:</p>
+<blockquote><b>Workflows</b> are systems where LLMs and tools are orchestrated through predefined code paths. <b>Agents</b> are systems where LLMs dynamically direct their own processes and tool usage.<cite>Building effective agents</cite></blockquote>
+<p>So the question to ask of any design is: <em>who decides the next step, your code or the model?</em> An agent, per the same source, is "typically just LLMs using tools based on environmental feedback in a loop"<sup><a href="#r1">1</a></sup>. Your harness is the code around that loop.</p>
+
+<h2>Simplest thing first</h2>
+<p>Anthropic's advice is to find "the simplest solution possible, and only increase complexity when needed", since agentic systems "trade latency and cost for better task performance"<sup><a href="#r1">1</a></sup>. For many applications, a single LLM call with retrieval is enough. A team of agents is the far end of that scale, so it has to earn its place.</p>
+
+<h2>Five workflow patterns, one agent pattern</h2>
+<table>
+<tr><th>Pattern</th><th>Who picks the steps?</th><th>Fits when</th></tr>
+<tr><td>Prompt chaining</td><td>Your code (fixed sequence)</td><td>Task splits cleanly into fixed subtasks</td></tr>
+<tr><td>Routing</td><td>Your code, after a classification</td><td>Distinct input categories need different handling</td></tr>
+<tr><td>Parallelization</td><td>Your code (sectioning or voting)</td><td>Independent subtasks, or you want several attempts</td></tr>
+<tr><td>Orchestrator-workers</td><td>An LLM, at runtime</td><td>You can't predict the subtasks in advance</td></tr>
+<tr><td>Evaluator-optimizer</td><td>Loop of generate and critique</td><td>Clear criteria; feedback measurably improves output</td></tr>
+</table>
+<p class="refs">Summarised from <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a><sup><a href="#r1">1</a></sup>. Orchestrator-workers is the seed of a multi-agent team, and the lesson's focus.</p>
+
+<h2>When a team of agents pays off, and when it doesn't</h2>
+<p>Anthropic's research system uses orchestrator-workers: a lead agent delegates to subagents running in parallel<sup><a href="#r2">2</a></sup>. Their reported evidence:</p>
+<ul>
+<li>A Claude Opus 4 lead with Claude Sonnet 4 subagents beat single-agent Opus 4 by 90.2% on their internal research eval.</li>
+<li>The cost: agents use about 4× the tokens of chat, and multi-agent systems about 15×. On one analysis, token usage alone explained 80% of performance variance<sup><a href="#r2">2</a></sup>.</li>
+<li>Poor fit: tasks where all agents must share one context or have many dependencies. They note "most coding tasks involve fewer truly parallelizable tasks than research"<sup><a href="#r2">2</a></sup>.</li>
+</ul>
+<div class="card"><b>Caveat on the evidence.</b> These are numbers from one vendor's internal eval on research tasks. They tell you the shape of the trade-off (breadth and parallelism help, cost rises steeply), not a law. Part of your job in later lessons is to measure your own team against a single agent.</div>
+
+<h2>Check your understanding</h2>
+<p>Answer from memory, then read the feedback.</p>
+<div class="quiz" data-quiz='[
+{"q":"A refactor touches an unknown number of files, and the needed subtasks cannot be predicted up front. Which pattern fits best?","options":["Prompt chaining with fixed steps","Routing by input category here","Orchestrator with dynamic workers","Voting across repeated runs now"],"answer":2,"why":"The orchestrator decides subtasks at runtime from the input, which is the defining feature of orchestrator-workers (source 1)."},
+{"q":"Per Anthropic, which task is the strongest fit for a multi-agent team?","options":["Tightly coupled edits sharing context","Simple fact lookup, three searches","Breadth-first research, many directions","Small jobs where cost beats value"],"answer":2,"why":"Breadth-first queries with multiple independent directions are named as the strongest case; shared-context and low-value tasks are poor fits (source 2)."},
+{"q":"Roughly how many more tokens do multi-agent systems use than a plain chat, per Anthropic?","options":["About 2 times more tokens","About 4 times more tokens","About 15 times more tokens","About 90 times more tokens"],"answer":2,"why":"Agents use about 4x, multi-agent systems about 15x (source 2). The 90.2% figure is the performance gain, not the cost."}
+]'></div>
+
+<div class="card win"><b>Your win.</b> You can now look at a proposed design and say whether your code or the model picks the next step, name the pattern, and argue whether a team is worth about 15× the tokens.</div>
+
+<h2>Read next</h2>
+<p><b>Primary source for this lesson:</b> <a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a>. Start with the architecture section and the eight prompting principles, which come up in lesson 2.</p>
+<p><b>Ask your teacher.</b> If anything here is unclear, ask follow-up questions in the chat. That is what the teacher is for. Good ones: "why is token use so predictive?", "could a coding team work despite the caveat?".</p>
+
+<p class="refs" id="r1">1. <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>, Anthropic Engineering, Dec 2024. The page notes some tooling has changed since.</p>
+<p class="refs" id="r2">2. <a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a>, Anthropic Engineering, Jun 2025.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+</body></html>

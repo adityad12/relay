@@ -1,0 +1,40 @@
+/* Shared stylesheet for all lessons and reference docs. Tufte-inspired. */
+:root {
+  --bg: #fffff8; --fg: #1d1d1d; --muted: #6b6b6b; --accent: #8a3b12;
+  --rule: #d8d4c4; --good: #1f6b3a; --bad: #9b1c1c; --card: #f6f3e4;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151515; --fg: #e8e6dc; --muted: #9a9a90; --accent: #e0915f;
+    --rule: #3a3a34; --good: #6fcf8e; --bad: #f08a8a; --card: #1f1f1b; }
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); margin: 0;
+  font: 18px/1.6 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+main { max-width: 42rem; margin: 0 auto; padding: 3rem 1rem 5rem; }
+h1 { font-size: 2.1rem; line-height: 1.2; font-weight: 400; margin: 0 0 .3rem; }
+h2 { font-size: 1.3rem; font-weight: 400; font-style: italic; margin: 2.4rem 0 .6rem; }
+.meta { color: var(--muted); font-size: .85rem; margin-bottom: 2rem; }
+a { color: var(--accent); }
+blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--rule); color: var(--muted); }
+blockquote cite { display: block; font-size: .8rem; }
+code { font: .85em Consolas, monospace; background: var(--card); padding: .1em .3em; }
+.card { background: var(--card); padding: 1rem 1.2rem; border-left: 3px solid var(--accent); margin: 1.5rem 0; }
+.win { border-left-color: var(--good); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+sup a { text-decoration: none; }
+.refs { font-size: .85rem; color: var(--muted); }
+nav.crumbs { font-size: .8rem; margin-bottom: 1rem; }
+/* quiz component (see quiz.js) */
+.quiz { margin: 1.5rem 0; }
+.q { margin-bottom: 1.6rem; }
+.q p { margin: 0 0 .5rem; }
+.q button { display: block; width: 100%; text-align: left; font: inherit; font-size: .95rem;
+  color: var(--fg); background: var(--card); border: 1px solid var(--rule);
+  padding: .5rem .8rem; margin: .3rem 0; cursor: pointer; border-radius: 3px; }
+.q button:hover:not(:disabled) { border-color: var(--accent); }
+.q button.right { border-color: var(--good); }
+.q button.wrong { border-color: var(--bad); }
+.q .fb { font-size: .9rem; margin-top: .4rem; min-height: 1.2rem; }
+.score { font-weight: bold; }
+@media print { body { background: #fff; color: #000; font-size: 12pt; } .quiz button { border: 1px solid #999; } }

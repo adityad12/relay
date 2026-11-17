@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interactive: The Tool Loop in LangGraph</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .sim-container {
+      background: var(--card);
+      border: 2px solid var(--rule);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+    }
+    .graph-view {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .node {
+      padding: 0.8rem 1.2rem;
+      border: 2px solid var(--muted);
+      border-radius: 6px;
+      background: var(--bg);
+      font-family: monospace;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+    .node.active {
+      border-color: var(--accent);
+      background: #ffe8d6;
+      box-shadow: 0 0 10px rgba(138, 59, 18, 0.4);
+      transform: scale(1.08);
+      color: var(--accent);
+    }
+    .arrow {
+      font-size: 1.5rem;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .btn {
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    .btn:hover {
+      opacity: 0.9;
+    }
+    .btn-secondary {
+      background: var(--muted);
+    }
+    .state-box {
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 1rem;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .explanation {
+      margin-top: 1rem;
+      padding: 0.8rem;
+      background: #eef7ee;
+      border-left: 4px solid var(--good);
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <nav class="crumbs">
+    <a href="0001-workflow-vs-agent.html">Lesson 1</a> · 
+    <a href="0002-the-tool-loop.html">Lesson 2</a>
+  </nav>
+
+  <h1>Visualizing the Agent: The LangGraph Loop</h1>
+  <p class="meta">An interactive visual guide explaining how LangGraph and raw tool loops do the exact same thing.</p>
+
+  <h2>1. What LangGraph actually builds</h2>
+  <p>In LangGraph, an agent is just a 2-node graph that loops on a condition:</p>
+
+  <div class="card">
+    <pre><code>START ──► [ agent_node ] ──(has tool calls?)──► YES ──► [ tools_node ]
+                 ▲                                               │
+                 └──────────────────(return result)──────────────┘
+                                                 │
+                                                 └──► NO ──► END</code></pre>
+  </div>
+
+  <h2>2. Interactive Step-by-Step Simulator</h2>
+  <p>Click <b>Next Step</b> below to watch the state move through the nodes:</p>
+
+  <div class="sim-container">
+    <!-- Visual Graph Nodes -->
+    <div class="graph-view">
+      <div id="node-start" class="node active">START</div>
+      <div class="arrow">➔</div>
+      <div id="node-agent" class="node">agent node<br><small>(calls LLM)</small></div>
+      <div class="arrow">➔</div>
+      <div id="node-tools" class="node">tools node<br><small>(runs Python)</small></div>
+      <div class="arrow">➔</div>
+      <div id="node-end" class="node">END</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn" id="nextBtn" onclick="nextStep()">Next Step ➔</button>
+      <button class="btn btn-secondary" onclick="resetSim()">↺ Reset</button>
+    </div>
+
+    <!-- Current State Display -->
+    <h3 style="margin-top:0; font-size:1.05rem;">Current LangGraph State (Messages):</h3>
+    <div class="state-box" id="stateBox">[
+  {"role": "user", "content": "What is 2 + 3?"}
+]</div>
+
+    <div class="explanation" id="stepExpl">
+      <b>Step 0 (Ready):</b> The user provided the input question: <i>"What is 2 + 3?"</i>.
+    </div>
+  </div>
+
+  <h2>3. The LangGraph Code vs Hand-Written Loop</h2>
+  <p>Notice how every LangGraph concept directly maps to the code in our exercise:</p>
+
+  <table>
+    <tr>
+      <th>LangGraph Concept</th>
+      <th>What it does</th>
+      <th>Raw Python equivalent</th>
+    </tr>
+    <tr>
+      <td><code>MessagesState</code></td>
+      <td>Stores chat history</td>
+      <td><code>messages = [...]</code></td>
+    </tr>
+    <tr>
+      <td><code>agent_node</code></td>
+      <td>Sends messages to LLM</td>
+      <td><code>client.messages.create(...)</code></td>
+    </tr>
+    <tr>
+      <td><code>tools_condition</code></td>
+      <td>Checks if LLM wants a tool</td>
+      <td><code>if not tool_calls: return text</code></td>
+    </tr>
+    <tr>
+      <td><code>ToolNode</code></td>
+      <td>Runs the Python function</td>
+      <td><code>tool_functions[name](**args)</code></td>
+    </tr>
+  </table>
+
+  <h2>4. Equivalent LangGraph Code</h2>
+  <p>Here is what this looks like written in LangGraph:</p>
+  <pre><code>from langgraph.graph import StateGraph, MessagesState, START, END
+from langgraph.prebuilt import ToolNode, tools_condition
+
+# 1. Define tools
+def add(a: int, b: int) -> int:
+    return a + b
+
+tools = [add]
+llm_with_tools = model.bind_tools(tools)
+
+# 2. Define node
+def call_model(state: MessagesState):
+    response = llm_with_tools.invoke(state["messages"])
+    return {"messages": [response]}
+
+# 3. Build graph
+graph = StateGraph(MessagesState)
+graph.add_node("agent", call_model)
+graph.add_node("tools", ToolNode(tools))
+
+graph.add_edge(START, "agent")
+graph.add_conditional_edges("agent", tools_condition) # Go to 'tools' or END
+graph.add_edge("tools", "agent")                      # Loop back!
+
+app = graph.compile()</code></pre>
+
+</main>
+
+<script>
+  let step = 0;
+  const nodes = {
+    start: document.getElementById('node-start'),
+    agent: document.getElementById('node-agent'),
+    tools: document.getElementById('node-tools'),
+    end: document.getElementById('node-end')
+  };
+  const stateBox = document.getElementById('stateBox');
+  const stepExpl = document.getElementById('stepExpl');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function clearActive() {
+    Object.values(nodes).forEach(n => n.classList.remove('active'));
+  }
+
+  function nextStep() {
+    step++;
+    clearActive();
+
+    if (step === 1) {
+      nodes.agent.classList.add('active');
+      stateBox.textContent = `[
+  {"role": "user", "content": "What is 2 + 3?"},
+  {"role": "assistant", "content": "Tool call: add(a=2, b=3)"}
+]`;
+      stepExpl.innerHTML = "<b>Step 1: Agent Node runs.</b> The model sees it needs math. It does NOT answer yet; it emits a tool call for <code>add(a=2, b=3)</code>.";
+    } 
+    else if (step === 2) {
+      nodes.tools.classList.add('active');
+      stateBox.textContent = `[
+  {"role": "user", "content": "What is 2 + 3?"},
+  {"role": "assistant", "content": "Tool call: add(a=2, b=3)"},
+  {"role": "tool", "name": "add", "content": "5"}
+]`;
+      stepExpl.innerHTML = "<b>Step 2: Tools Node (ToolNode) runs.</b> Python executes <code>add(2, 3)</code>, gets <code>5</code>, and appends the result to messages. Now it loops back to the Agent Node!";
+    } 
+    else if (step === 3) {
+      nodes.agent.classList.add('active');
+      stateBox.textContent = `[
+  {"role": "user", "content": "What is 2 + 3?"},
+  {"role": "assistant", "content": "Tool call: add(a=2, b=3)"},
+  {"role": "tool", "name": "add", "content": "5"},
+  {"role": "assistant", "content": "2 + 3 equals 5."}
+]`;
+      stepExpl.innerHTML = "<b>Step 3: Agent Node runs again.</b> The model reads the tool output (<code>5</code>). It doesn't need any more tools, so it writes the final text answer!";
+    } 
+    else if (step === 4) {
+      nodes.end.classList.add('active');
+      nextBtn.disabled = true;
+      stepExpl.innerHTML = "<b>Step 4: END.</b> <code>tools_condition</code> checks if more tools were requested. Since there are none, it routes to END! The agent is done.";
+    }
+  }
+
+  function resetSim() {
+    step = 0;
+    clearActive();
+    nodes.start.classList.add('active');
+    nextBtn.disabled = false;
+    stateBox.textContent = `[
+  {"role": "user", "content": "What is 2 + 3?"}
+]`;
+    stepExpl.innerHTML = "<b>Step 0 (Ready):</b> The user provided the input question: <i>\"What is 2 + 3?\"</i>.";
+  }
+</script>
+</body>
+</html>

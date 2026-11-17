@@ -1,0 +1,74 @@
+# Department registry (decision D8: departments are data, not code).
+# Adding a department = add an entry here + a folder under relay/docs/<id>/.
+# The folder name MUST equal the `id`; it becomes the `department` tag on every chunk (D13).
+#
+# answer_policy (D12):
+#   documents_only         - answer only from documents; otherwise say "not found" and offer a ticket
+#   documents_then_general - may add generic guidance, labeled "general guidance, not company policy"
+# ticket_owner: who receives a Ticket raised for this department (fake mailbox for now).
+
+departments:
+  - id: it
+    name: IT
+    covers: Laptops, accounts and passwords, VPN, software access, security incidents.
+    answer_policy: documents_then_general
+    ticket_owner: it-servicedesk
+  - id: hr
+    name: HR
+    covers: Leave, benefits, payroll questions, onboarding, performance reviews, conduct.
+    answer_policy: documents_only
+    ticket_owner: hr-helpdesk
+  - id: compliance
+    name: Compliance
+    covers: Regulatory obligations, conflicts of interest, gifts, trading restrictions, reporting concerns.
+    answer_policy: documents_only
+    ticket_owner: compliance-desk
+  - id: fps
+    name: FPS (Financial Service Process)
+    covers: Internal process for client-facing financial service delivery. Client-facing team; Relay never touches client data (D20).
+    answer_policy: documents_only
+    ticket_owner: fps-ops
+  - id: ris
+    name: RIS (Research and Investment Services)
+    covers: Research publication process, investment data requests, research tools.
+    answer_policy: documents_only
+    ticket_owner: ris-ops
+  - id: dig
+    name: DIG (Data Intelligence Groups)
+    covers: Data access requests, dashboards, data quality, analytics tooling.
+    answer_policy: documents_only
+    ticket_owner: dig-support
+  - id: cfo-office
+    name: CFO Office Services
+    covers: Process for client-facing CFO-office services. Client-facing team; Relay never touches client data (D20).
+    answer_policy: documents_only
+    ticket_owner: cfo-office-ops
+  - id: fms
+    name: FMS (Facilities Management Services)
+    covers: Office access, desks and meeting rooms, building issues, visitors, parking.
+    answer_policy: documents_only
+    ticket_owner: facilities-desk
+  - id: lnd
+    name: LND (Learning and Development)
+    covers: Training catalogue, course enrolment, mandatory training, learning budget.
+    answer_policy: documents_only
+    ticket_owner: lnd-team
+  - id: legal
+    name: Legal
+    covers: Contract review, signing authority, NDAs, external counsel, legal holds.
+    answer_policy: documents_only
+    ticket_owner: legal-intake
+  - id: finance
+    name: Finance
+    covers: "The company's own finances: expense claims, purchase orders, supplier payments, budgets. Not client-facing."
+    answer_policy: documents_only
+    ticket_owner: finance-ops
+  - id: sde
+    name: SDE (Software Development Engineering)
+    covers: Engineering standards, repository access, CI/CD, release process, on-call.
+    answer_policy: documents_only
+    ticket_owner: sde-platform
+
+# Not a department: documents relevant to every Employee (glossary: "Company-wide document").
+# Lives in relay/docs/company-wide/ and is always searched in addition to the requested department.
+company_wide_id: company-wide

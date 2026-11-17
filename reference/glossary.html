@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossary: Multi-Agent Harnesses</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<nav class="crumbs"><a href="../lessons/0001-workflow-vs-agent.html">Lesson 1</a></nav>
+<h1>Glossary</h1>
+<p class="meta">Terms are used exactly like this in every lesson. Definitions are Anthropic's unless noted.</p>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Agentic system</td><td>Umbrella term for both workflows and agents.<sup><a href="#r1">1</a></sup></td></tr>
+<tr><td>Workflow</td><td>LLMs and tools orchestrated through predefined code paths.<sup><a href="#r1">1</a></sup></td></tr>
+<tr><td>Agent</td><td>LLM dynamically directs its own process and tool use, in a loop, with ground truth from the environment.<sup><a href="#r1">1</a></sup></td></tr>
+<tr><td>Augmented LLM</td><td>An LLM with retrieval, tools and memory: the basic building block.<sup><a href="#r1">1</a></sup></td></tr>
+<tr><td>Orchestrator-workers</td><td>A central LLM breaks the task down at runtime, delegates to worker LLMs, and synthesises results.<sup><a href="#r1">1</a></sup></td></tr>
+<tr><td>Lead agent / subagent</td><td>The orchestrator and its workers, in Anthropic's research system.<sup><a href="#r2">2</a></sup></td></tr>
+<tr><td>ACI</td><td>Agent-computer interface: the tools and their documentation, as seen by the model.<sup><a href="#r1">1</a></sup></td></tr>
+<tr><td>Harness</td><td>Working definition (ours, to be refined with sources): the code around the model(s) that runs the loop, provides tools, holds state, delegates, and checks results.</td></tr>
+</table>
+<p class="refs" id="r1">1. <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a></p>
+<p class="refs" id="r2">2. <a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a></p>
+</main></body></html>

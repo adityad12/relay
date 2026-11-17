@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 2: The tool loop</title>
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body><main>
+<nav class="crumbs"><a href="0001-workflow-vs-agent.html">Lesson 1</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../reference/tool-loop-cheatsheet.html">Cheat sheet</a></nav>
+<h1>The tool loop: an agent in about 20 lines</h1>
+<p class="meta">Lesson 2 · about 15 minutes reading, then you code · Mission: understand the loop that every harness wraps</p>
+
+<h2>Why start here</h2>
+<p>In lesson 1 an agent was "typically just LLMs using tools based on environmental feedback in a loop"<sup><a href="#r1">1</a></sup>. A multi-agent team is this loop, repeated: a lead agent whose tools include "start a subagent". If you can write one loop by hand, you will understand what LangGraph, the Agent SDK and every other framework are doing for you. Anthropic warns that frameworks can "obscure the underlying prompts and responses", and advises starting with the API directly<sup><a href="#r1">1</a></sup>.</p>
+
+<h2>The cycle</h2>
+<ol>
+<li><b>Call the model</b>, passing your <code>tools</code>: each one a <code>name</code>, a <code>description</code> and a JSON-Schema <code>input_schema</code><sup><a href="#r2">2</a></sup>.</li>
+<li><b>Inspect the reply.</b> If it wants a tool, the response has <code>stop_reason</code> of <code>tool_use</code> and one or more <code>tool_use</code> blocks, each with an <code>id</code>, a <code>name</code> and an <code>input</code><sup><a href="#r2">2</a></sup>. The model never runs anything; it only asks.</li>
+<li><b>Run the tool in your code</b> and send back a new <code>user</code> message holding a <code>tool_result</code> block with the matching <code>tool_use_id</code><sup><a href="#r2">2</a></sup>.</li>
+<li><b>Repeat</b> until the reply contains no <code>tool_use</code> block. The tool runner docs describe the same stop rule, plus an optional <code>max_iterations</code><sup><a href="#r3">3</a></sup>.</li>
+</ol>
+<p>That is the whole idea: <em>ground truth from the environment at each step</em><sup><a href="#r1">1</a></sup> is just step 3, feeding real results back in.</p>
+
+<h2>Three rules that bite beginners</h2>
+<ul>
+<li><b>Order.</b> "Tool result blocks must immediately follow their corresponding tool use blocks", and in the user message the <code>tool_result</code> blocks "must come FIRST"; any text goes after them<sup><a href="#r2">2</a></sup>. Append the assistant's <code>response.content</code> to history as it came.</li>
+<li><b>Parallel calls.</b> Claude may emit several <code>tool_use</code> blocks in one turn. Return one <code>tool_result</code> for each, all together in the next user message<sup><a href="#r4">4</a></sup>.</li>
+<li><b>Errors are data.</b> If a tool fails, send the error as the result with <code>"is_error": true</code> and make the message instructive ("include what went wrong and what Claude should try next")<sup><a href="#r2">2</a></sup>. The model can then recover.</li>
+</ul>
+<div class="card"><b>Decision to note (for you to research).</b> Python has two ways to do this. <b>(A) Hand-written loop</b>: full visibility, you learn the protocol, a bit more code. <b>(B) <code>client.beta.messages.tool_runner</code></b> with <code>@beta_tool</code>: it loops and runs tools for you, but it is documented as beta<sup><a href="#r3">3</a></sup>. We use (A) now because the mission is understanding. Later you will likely compare it with LangGraph's prebuilt agent. Note that its reference page marks <code>create_react_agent</code> as deprecated while the quickstart still teaches it<sup><a href="#r5">5</a></sup>; check which replaces it before building on it.</div>
+
+<h2>Retrieval practice</h2>
+<p>Answer before you read the feedback.</p>
+<div class="quiz" data-quiz='[
+{"q":"How should a manual loop decide that the model is finished?","options":["Reply holds no tool_use block","Reply text contains the word done","Counter reaches exactly ten calls","Tool returns an empty string now"],"answer":0,"why":"The docs say the runner loops until Claude returns a message without a tool use. A counter is only a safety cap (sources 1 and 3)."},
+{"q":"The model emits two tool_use blocks in one turn. What do you send back?","options":["Two user messages, one result each","One user message, both tool_results","One assistant message, both results here","Only the first result, then retry it"],"answer":1,"why":"Return one tool_result per tool_use, all together in the next user message, results before any text (sources 2 and 4)."},
+{"q":"A tool raises an exception. What is the best handling in the loop?","options":["Crash the whole program at once","Skip the result and carry on now","Send is_error result, let model adapt","Silently retry until it finally works"],"answer":2,"why":"Errors go back as a tool_result with is_error true and an instructive message, so the model can adapt (source 2)."}
+]'></div>
+
+<h2>Your exercise: write the loop</h2>
+<p>Open <code>exercises/tool_loop/loop.py</code> and implement <code>run_agent</code>. Try it without the hints first. The 8 tests in <code>test_loop.py</code> use a scripted fake client, so they need no API key and cost nothing:</p>
+<pre><code>python -m pytest exercises/tool_loop -v</code></pre>
+<p>Each test pins one idea from this lesson: id matching, assistant content appended as-is, parallel results in one message, <code>is_error</code> for exceptions and unknown tools, and the iteration cap. When all 8 pass, run <code>demo.py</code> for one real call. Put <code>ANTHROPIC_API_KEY</code> in a gitignored <code>.env</code> or your shell; never paste it into chat.</p>
+<p>When you are done, tell your teacher how it went, including which test taught you something. That becomes your learning record.</p>
+
+<div class="card win"><b>Your win.</b> A working agent loop you wrote yourself, with tests proving it handles parallel calls, errors and runaway loops.</div>
+
+<h2>Read next</h2>
+<p><b>Primary source:</b> <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Handle tool calls</a> in Anthropic's docs. Your own course link, <a href="https://secondbrainos.dev/#/read/course-0-map">secondbrainos.dev</a>, has a "Loop" module and an "Agent harnesses" handbook with a "Build: the Loop" page. I could not read its lesson text (the page renders empty without a browser), so I have not vouched for its content yet.</p>
+<p><b>Ask your teacher.</b> Stuck on a failing test? Unsure why the ordering rule exists? Ask in the chat.</p>
+
+<p class="refs" id="r1">1. <a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>, Anthropic Engineering.</p>
+<p class="refs" id="r2">2. <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Handle tool calls</a> and the <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">tool use overview</a>, Anthropic docs (read 2026-11-06).</p>
+<p class="refs" id="r3">3. <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner">Tool runner</a>, Anthropic docs (beta; parts read via summary).</p>
+<p class="refs" id="r4">4. <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use">Parallel tool use</a>, Anthropic docs (parts read via summary).</p>
+<p class="refs" id="r5">5. <a href="https://reference.langchain.com/python/langgraph.prebuilt/">LangGraph prebuilt reference</a> and <a href="https://docs.langchain.com/oss/python/quickstart">LangChain quickstart</a>; seen only in search results, conflict unresolved.</p>
+</main>
+<script src="../assets/quiz.js"></script>
+</body></html>
