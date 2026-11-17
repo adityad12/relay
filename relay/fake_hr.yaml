@@ -1,0 +1,13 @@
+# FAKE HR system data (decisions D4, D5): leave balances per employee id, matching employees.yaml.
+# A real deployment would call the company's HR system instead; the tools only see FakeHRSystem's interface.
+leave:
+  priya:  {annual_days_remaining: 18, sick_days_remaining: 10, carried_over_days: 2}
+  marcus: {annual_days_remaining: 21, sick_days_remaining: 7,  carried_over_days: 0}
+  hana:   {annual_days_remaining: 12, sick_days_remaining: 10, carried_over_days: 5}
+  dev:    {annual_days_remaining: 25, sick_days_remaining: 9,  carried_over_days: 0}
+  olu:    {annual_days_remaining: 9,  sick_days_remaining: 8,  carried_over_days: 3}
+  sam:    {annual_days_remaining: 15, sick_days_remaining: 10, carried_over_days: 1}
+  fiona:  {annual_days_remaining: 22, sick_days_remaining: 6,  carried_over_days: 4}
+  carlos: {annual_days_remaining: 6,  sick_days_remaining: 10, carried_over_days: 0}
+  dana:   {annual_days_remaining: 19, sick_days_remaining: 9,  carried_over_days: 2}
+  rahul:  {annual_days_remaining: 14, sick_days_remaining: 10, carried_over_days: 5}

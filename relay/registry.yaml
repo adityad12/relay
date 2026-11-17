@@ -6,6 +6,10 @@
 #   documents_only         - answer only from documents; otherwise say "not found" and offer a ticket
 #   documents_then_general - may add generic guidance, labeled "general guidance, not company policy"
 # ticket_owner: who receives a Ticket raised for this department (fake mailbox for now).
+# visibility (D25):
+#   shared       - every employee may search this department
+#   members_only - only employees whose own department it is may search it
+# Either way the department's restricted documents still need the right audience group (D11).
 
 departments:
   - id: it
@@ -13,61 +17,73 @@ departments:
     covers: Laptops, accounts and passwords, VPN, software access, security incidents.
     answer_policy: documents_then_general
     ticket_owner: it-servicedesk
+    visibility: shared
   - id: hr
     name: HR
     covers: Leave, benefits, payroll questions, onboarding, performance reviews, conduct.
     answer_policy: documents_only
     ticket_owner: hr-helpdesk
+    visibility: shared
   - id: compliance
     name: Compliance
     covers: Regulatory obligations, conflicts of interest, gifts, trading restrictions, reporting concerns.
     answer_policy: documents_only
     ticket_owner: compliance-desk
+    visibility: shared
   - id: fps
     name: FPS (Financial Service Process)
     covers: Internal process for client-facing financial service delivery. Client-facing team; Relay never touches client data (D20).
     answer_policy: documents_only
     ticket_owner: fps-ops
+    visibility: members_only
   - id: ris
     name: RIS (Research and Investment Services)
     covers: Research publication process, investment data requests, research tools.
     answer_policy: documents_only
     ticket_owner: ris-ops
+    visibility: members_only
   - id: dig
     name: DIG (Data Intelligence Groups)
     covers: Data access requests, dashboards, data quality, analytics tooling.
     answer_policy: documents_only
     ticket_owner: dig-support
+    visibility: members_only
   - id: cfo-office
     name: CFO Office Services
     covers: Process for client-facing CFO-office services. Client-facing team; Relay never touches client data (D20).
     answer_policy: documents_only
     ticket_owner: cfo-office-ops
+    visibility: members_only
   - id: fms
     name: FMS (Facilities Management Services)
     covers: Office access, desks and meeting rooms, building issues, visitors, parking.
     answer_policy: documents_only
     ticket_owner: facilities-desk
+    visibility: shared
   - id: lnd
     name: LND (Learning and Development)
     covers: Training catalogue, course enrolment, mandatory training, learning budget.
     answer_policy: documents_only
     ticket_owner: lnd-team
+    visibility: shared
   - id: legal
     name: Legal
     covers: Contract review, signing authority, NDAs, external counsel, legal holds.
     answer_policy: documents_only
     ticket_owner: legal-intake
+    visibility: shared
   - id: finance
     name: Finance
     covers: "The company's own finances: expense claims, purchase orders, supplier payments, budgets. Not client-facing."
     answer_policy: documents_only
     ticket_owner: finance-ops
+    visibility: shared
   - id: sde
     name: SDE (Software Development Engineering)
     covers: Engineering standards, repository access, CI/CD, release process, on-call.
     answer_policy: documents_only
     ticket_owner: sde-platform
+    visibility: shared
 
 # Not a department: documents relevant to every Employee (glossary: "Company-wide document").
 # Lives in relay/docs/company-wide/ and is always searched in addition to the requested department.

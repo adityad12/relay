@@ -3,7 +3,15 @@
 A company-wide support assistant. One front door for employee questions that
 belong to many departments: IT, HR, Compliance, FPS (Financial Service
 Process), RIS (Research and Investment Services), DIG (Data Intelligence
-Groups) and CFO Office Services.
+Groups), CFO Office Services, FMS, LND, Legal, Finance and SDE.
 
-Status: folder created. Next: a single agent, then a GUI, then more agents.
-See ../NOTES.md for the decisions behind it.
+## Status (build order: DECISIONS.md D21)
+1. Fake data: done. `registry.yaml`, `docs/` (27 PDFs + `manifest.yaml`), `fixtures/` (generator).
+2. Loader and `search_docs`: done. `ingest.py` (PDFs to tagged chunks), `retrieval.py` (department + audience filter).
+Search test page: done. `search_page.py` (chat-style desktop page; run it, open http://127.0.0.1:7860), `employees.yaml`.
+3. Fake tools with confirmation: done. `backends.py` + `fake_hr.yaml`, `tickets.py` (prepare, confirm, cancel), `tools.py` (the three model tools).
+4. The single Relay agent. 5. Gradio GUI. 6. Baseline run of the test set.
+
+Run the tests from this folder: `python -m pytest -q`
+
+See `DECISIONS.md` for the reasoning, `GLOSSARY.md` for the language.

@@ -1,0 +1,47 @@
+# FAKE employees for testing (decision D9: identity comes from the system, never from the model).
+# Today a dropdown picks one of these; at deployment, Microsoft Entra ID sign-in supplies the same shape
+# (id, name, department, groups) behind the same `current_employee()` seam.
+# department: the employee's own department id from registry.yaml. It decides which members-only
+#   departments they may search (decision D25): shared departments plus their own.
+# groups: decide which restricted documents they may read (decision D11).
+employees:
+  - id: priya
+    name: Priya Shah
+    department: sde
+    groups: []
+  - id: marcus
+    name: Marcus Lee
+    department: lnd
+    groups: [people-managers]
+  - id: hana
+    name: Hana Ito
+    department: hr
+    groups: [hr-staff]
+  - id: dev
+    name: Dev Patel
+    department: legal
+    groups: [legal-staff]
+  - id: olu
+    name: Olu Adeyemi
+    department: finance
+    groups: [finance-staff, people-managers]
+  - id: sam
+    name: Sam Okafor
+    department: compliance
+    groups: [compliance-staff]
+  - id: fiona
+    name: Fiona Grant
+    department: fps
+    groups: []
+  - id: carlos
+    name: Carlos Mendes
+    department: cfo-office
+    groups: []
+  - id: dana
+    name: Dana Reyes
+    department: dig
+    groups: []
+  - id: rahul
+    name: Rahul Menon
+    department: ris
+    groups: []
