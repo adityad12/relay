@@ -10,7 +10,9 @@ Groups), CFO Office Services, FMS, LND, Legal, Finance and SDE.
 2. Loader and `search_docs`: done. `ingest.py` (PDFs to tagged chunks), `retrieval.py` (department + audience filter).
 Search test page: done. `search_page.py` (chat-style desktop page; run it, open http://127.0.0.1:7860), `employees.yaml`.
 3. Fake tools with confirmation: done. `backends.py` + `fake_hr.yaml`, `tickets.py` (prepare, confirm, cancel), `tools.py` (the three model tools).
-4. The single Relay agent. 5. Gradio GUI. 6. Baseline run of the test set.
+4. The single Relay agent: done. `agent.py` (graph), `citations.py` (checked citations), `web.py` (web-search plug-in), `real.py` (Gemini and Chroma), `fakes.py` (test model).
+5. The chat page: done. `app.py` (run `python relay/app.py`), `session.py` (per-tab state). Search-only tester: `search_page.py`.
+6. Baseline run of the test set: next.
 
 Run the tests from this folder: `python -m pytest -q`
 

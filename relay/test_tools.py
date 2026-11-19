@@ -12,6 +12,7 @@ import ingest
 import search_page
 import tickets
 import tools
+import web as web_mod
 
 EMPLOYEES = search_page.load_employees()
 
@@ -118,3 +119,76 @@ def test_search_docs_applies_the_audience_wall_for_the_signed_in_employee(world)
     assert "52,000" not in named["search_docs"].invoke(ask)  # Priya has no groups
     state["employee"] = EMPLOYEES["marcus"]
     assert "52,000" in named["search_docs"].invoke(ask)  # Marcus is a people manager
+
+
+# ---- web_search (decisions D12, D29): only offered when a provider is plugged in, only for IT ----
+@pytest.fixture
+def web_world(store):
+    system = backends.FakeTicketSystem()
+    state = {"employee": EMPLOYEES["priya"]}
+    web = web_mod.FakeWebSearch([web_mod.WebResult("How to power on a laptop", "https://example.com/power", "Hold the power button.")])
+    built = tools.build_model_tools(
+        store=store, desk=tickets.TicketDesk(system), hr=backends.FakeHRSystem.from_file(),
+        get_employee=lambda: state["employee"], max_distance=None, web=web,
+    )
+    return {t.name: t for t in built}, web, state
+
+
+def test_web_search_is_offered_only_when_a_provider_is_given(world, web_world):
+    assert "web_search" not in world[0]
+    assert "web_search" in web_world[0]
+    assert set(web_world[0]["web_search"].args) == {"query", "department"}
+
+
+def test_web_search_returns_results_with_urls_for_it(web_world):
+    named, web, _ = web_world
+    out = named["web_search"].invoke({"query": "turn on a laptop", "department": "it"})
+    assert "How to power on a laptop" in out and "https://example.com/power" in out
+    assert web.queries == ["turn on a laptop"]
+
+
+@pytest.mark.parametrize("department", ["hr", "finance", "legal", "compliance"])
+def test_web_search_is_refused_for_documents_only_departments(web_world, department):
+    named, web, _ = web_world
+    out = named["web_search"].invoke({"query": "anything", "department": department})
+    assert out.startswith("Error:") and "not available" in out
+    assert web.queries == []  # nothing was sent out
+
+
+def test_web_search_refuses_a_department_the_employee_may_not_use(web_world):
+    named, web, _ = web_world
+    out = named["web_search"].invoke({"query": "x", "department": "fps"})
+    assert out.startswith("Error:") and web.queries == []
+
+
+@pytest.mark.parametrize("query", ["Priya Shah laptop problem", "laptop for priya", "PRIYA"])
+def test_web_search_refuses_queries_that_contain_the_employees_name(web_world, query):
+    named, web, _ = web_world
+    out = named["web_search"].invoke({"query": query, "department": "it"})
+    assert out.startswith("Error:") and "names" in out
+    assert web.queries == []
+
+
+def test_web_search_refuses_empty_and_overlong_queries(web_world):
+    named, web, _ = web_world
+    assert named["web_search"].invoke({"query": "  ", "department": "it"}).startswith("Error:")
+    assert named["web_search"].invoke({"query": "x" * 201, "department": "it"}).startswith("Error:")
+    assert web.queries == []
+
+
+def test_web_search_with_no_results_says_so(store):
+    built = tools.build_model_tools(
+        store=store, desk=tickets.TicketDesk(backends.FakeTicketSystem()), hr=backends.FakeHRSystem.from_file(),
+        get_employee=lambda: EMPLOYEES["priya"], max_distance=None, web=web_mod.FakeWebSearch([]),
+    )
+    out = {t.name: t for t in built}["web_search"].invoke({"query": "x", "department": "it"})
+    assert out == "No web results found."
+
+
+def test_a_refused_department_error_lists_the_departments_the_employee_may_use(world):
+    named, *_ = world
+    for call, args in (("search_docs", {"query": "x", "department": "fps"}), ("raise_ticket", {"department": "fps", "summary": "x"})):
+        out = named[call].invoke(args)
+        assert out.startswith("Error:") and "not available" in out
+        allowed_part = out.split("may search:")[-1].split("may use:")[-1]
+        assert "it, hr" in allowed_part and "fps" not in allowed_part

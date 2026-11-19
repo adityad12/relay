@@ -25,6 +25,7 @@ sys.path.insert(0, str(BASE))
 
 import ingest  # noqa: E402
 import retrieval  # noqa: E402
+from real import make_real_store  # noqa: E402  (network and key live in real.py)
 
 EMPLOYEES_PATH = BASE / "employees.yaml"
 NOTHING_FOUND = "_No related documents._"
@@ -104,28 +105,6 @@ def render_recents(asked: list[str], limit: int = 8) -> str:
         return EMPTY_RECENTS
     short = [q if len(q) <= 34 else q[:33] + "…" for q in reversed(asked[-limit:])]
     return "\n".join(f"- {q}" for q in short)
-
-
-# ---------- Real store (network, API key) ----------
-def make_real_store():
-    """Chroma on disk with real Gemini embeddings. Indexes any chunks not stored yet."""
-    import os
-
-    from dotenv import load_dotenv
-    from langchain_chroma import Chroma
-    from langchain_google_genai import GoogleGenerativeAIEmbeddings
-
-    load_dotenv(BASE / ".env")
-    if not (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
-        raise RuntimeError("Put GEMINI_API_KEY in relay/.env (it is git-ignored).")
-    store = Chroma(
-        collection_name="relay-docs",
-        embedding_function=GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001"),
-        persist_directory=str(BASE / "chroma_db"),
-    )
-    chunks, ids = ingest.load_chunks()
-    ingest.index_missing(store, chunks, ids)
-    return store
 
 
 # ---------- Look and feel ----------
